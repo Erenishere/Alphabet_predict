@@ -1,0 +1,6 @@
+tensorflow-cpu==2.19.1
+numpy>=1.26.0,<2.2
+opencv-python-headless==4.10.0.84
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pyttsx3==2.98

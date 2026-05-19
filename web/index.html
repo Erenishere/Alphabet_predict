@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Handwritten Alphabet Recognition</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div>
+        <h1>Alphabet Recognition</h1>
+      </div>
+      <div class="status-strip" aria-label="Model status">
+        <div>
+          <span>Models</span>
+          <strong id="modelStatus">Loading</strong>
+        </div>
+        <div>
+          <span>Latency</span>
+          <strong id="latencyMetric">-- ms</strong>
+        </div>
+        <div>
+          <span>Quality</span>
+          <strong id="qualityMetric">--</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel draw-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Canvas</span>
+            <h2>Draw one uppercase letter</h2>
+          </div>
+          <div class="actions">
+            <button id="audioBtn" class="button secondary" type="button">Audio On</button>
+            <button id="clearBtn" class="button secondary" type="button">Clear</button>
+            <button id="predictBtn" class="button primary" type="button">Predict</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="drawCanvas" width="900" height="520"></canvas>
+          <div class="canvas-hint">A-Z only</div>
+        </div>
+
+        <div class="board-foot">
+          <p id="statusText">Waiting for input.</p>
+          <p id="pointsText">0 points captured</p>
+        </div>
+      </section>
+
+      <aside class="panel result-panel">
+        <div class="panel-head compact">
+          <div>
+            <span class="eyebrow">Result</span>
+            <h2>Prediction</h2>
+          </div>
+        </div>
+
+        <div class="prediction-main">
+          <div class="prediction-letter" id="predictionLetter">?</div>
+          <div>
+            <div class="prediction-confidence" id="predictionConfidence">Confidence --</div>
+            <div class="prediction-message" id="predictionMessage">Draw a letter to start.</div>
+          </div>
+        </div>
+
+        <div class="prediction-summary" aria-label="Prediction summary">
+          <div>
+            <span>Highest confidence</span>
+            <strong id="highestConfidenceLetter">--</strong>
+          </div>
+          <div>
+            <span>Recent letter</span>
+            <strong id="recentLetter">--</strong>
+          </div>
+        </div>
+
+        <div class="recent-strip" aria-label="Recent prediction history">
+          <span>Recent</span>
+          <strong id="recentLetters">No predictions yet</strong>
+        </div>
+
+        <div class="preview-panel">
+          <div>
+            <span class="eyebrow">Input</span>
+            <h3>Normalized view</h3>
+          </div>
+          <img id="previewImage" alt="Normalized drawing preview">
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

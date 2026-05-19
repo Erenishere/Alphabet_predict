@@ -1,59 +1,47 @@
-# Air Alphabet Recognition System
+# Handwritten Alphabet Recognition
 
-A real-time gesture-based application that captures fingertip movements to recognize air-written English alphabets using computer vision and deep learning.
+FastAPI + browser canvas app for recognizing single uppercase handwritten letters A-Z.
 
-## Features
+The app captures drawing strokes in the browser, sends them to a Python ML pipeline,
+validates input quality, predicts the letter with a CNN/template hybrid, refines
+ambiguous cases with stroke direction, and returns confidence, quality, latency,
+preview image, recent result, and browser voice feedback.
 
-- Real-time hand tracking using MediaPipe
-- Air alphabet writing recognition (A-Z, a-z)
-- CNN-based classification
-- Multi-modal feedback (visual, audio, numerical)
-- Interactive Streamlit interface
+## Run Locally
 
-## Installation
-
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Usage
-
-Run the main application:
-```bash
-streamlit run main.py
+```powershell
+pip install -r requirements.txt
+$env:ENABLE_AUDIO="0"; uvicorn api_server:app --host 127.0.0.1 --port 8000
 ```
 
-## Project Structure
+Open:
 
-```
-├── main.py                 # Main application entry point
-├── requirements.txt        # Python dependencies
-├── README.md              # Project documentation
-├── src/                   # Source code
-│   ├── modules/           # Core system modules
-│   ├── models/            # CNN models and data structures
-│   ├── data/              # Data processing utilities
-│   ├── utils/             # Helper functions and configuration
-│   └── hand_detector.py   # Existing hand detection module
-├── models/                # Trained model storage
-├── data/                  # Training data and datasets
-└── logs/                  # Application logs and metrics
+```text
+http://127.0.0.1:8000
 ```
 
-## Requirements
+## Run With Docker
 
-- Python 3.8+
-- Camera (minimum 720p, 15 FPS)
-- 4GB RAM minimum
-- Audio output device (speakers/headphones)
+```powershell
+docker compose up --build -d
+```
 
-## Development
+Open:
 
-The system is built using:
-- **MediaPipe Hands** for real-time hand detection
-- **TensorFlow** for CNN classification
-- **OpenCV** for video processing
-- **Streamlit** for user interface
-- **pyttsx3** for text-to-speech audio feedback
+```text
+http://127.0.0.1:8000
+```
+
+Stop:
+
+```powershell
+docker compose down
+```
+
+## Verify
+
+```powershell
+python ..\test_predict.py
+```
+
+Detailed architecture and presentation notes are in `STUDY_GUIDE.md`.

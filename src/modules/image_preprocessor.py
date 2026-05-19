@@ -5,7 +5,7 @@ Converts fingertip trajectories to normalized images suitable for CNN classifica
 
 import cv2
 import numpy as np
-from typing import List, Tuple, Optional
+from typing import List, Tuple, Optional, Sequence
 import math
 
 # Optional imports for advanced features
@@ -50,7 +50,54 @@ class ImagePreprocessor:
         self.line_color = line_color
         
         # Padding for trajectory bounds
-        self.padding = 10
+        self.padding = 14
+
+    def _normalize_strokes(
+        self,
+        strokes: Sequence[Sequence[Tuple[int, int]]]
+    ) -> Tuple[List[List[Tuple[int, int]]], Optional[Tuple[int, int, int, int]]]:
+        """
+        Normalize multiple strokes into a shared local coordinate system.
+
+        Args:
+            strokes: Collection of stroke point sequences
+
+        Returns:
+            Tuple of normalized strokes and original bounds
+        """
+        valid_strokes = [list(stroke) for stroke in strokes if stroke and len(stroke) >= 2]
+        if not valid_strokes:
+            return [], None
+
+        x_coords = [point[0] for stroke in valid_strokes for point in stroke]
+        y_coords = [point[1] for stroke in valid_strokes for point in stroke]
+
+        min_x, max_x = min(x_coords), max(x_coords)
+        min_y, max_y = min(y_coords), max(y_coords)
+
+        min_x -= self.padding
+        max_x += self.padding
+        min_y -= self.padding
+        max_y += self.padding
+
+        width = max(max_x - min_x, 20)
+        height = max(max_y - min_y, 20)
+
+        if width == 20:
+            center_x = (min_x + max_x) // 2
+            min_x = center_x - 10
+            max_x = center_x + 10
+
+        if height == 20:
+            center_y = (min_y + max_y) // 2
+            min_y = center_y - 10
+            max_y = center_y + 10
+
+        normalized_strokes = []
+        for stroke in valid_strokes:
+            normalized_strokes.append([(point[0] - min_x, point[1] - min_y) for point in stroke])
+
+        return normalized_strokes, (min_x, min_y, max_x, max_y)
     
     def trajectory_to_image(self, trajectory: List[Tuple[int, int]]) -> Optional[np.ndarray]:
         """
@@ -65,53 +112,50 @@ class ImagePreprocessor:
         if not trajectory or len(trajectory) < 2:
             return None
         
-        # Calculate trajectory bounds
-        x_coords = [point[0] for point in trajectory]
-        y_coords = [point[1] for point in trajectory]
-        
-        min_x, max_x = min(x_coords), max(x_coords)
-        min_y, max_y = min(y_coords), max(y_coords)
-        
-        # Add padding to bounds
-        min_x -= self.padding
-        max_x += self.padding
-        min_y -= self.padding
-        max_y += self.padding
-        
-        # Calculate dimensions
+        return self.strokes_to_image([trajectory])
+
+    def strokes_to_image(
+        self,
+        strokes: Sequence[Sequence[Tuple[int, int]]]
+    ) -> Optional[np.ndarray]:
+        """
+        Convert multiple pen strokes to a single image without connecting
+        separate lift-and-restart segments.
+
+        Args:
+            strokes: Collection of stroke coordinate lists
+
+        Returns:
+            Grayscale image or None if there is not enough data
+        """
+        normalized_strokes, bounds = self._normalize_strokes(strokes)
+        if not normalized_strokes or bounds is None:
+            return None
+
+        min_x, min_y, max_x, max_y = bounds
         width = max_x - min_x
         height = max_y - min_y
-        
-        # Ensure minimum dimensions
-        if width < 20:
-            center_x = (min_x + max_x) // 2
-            min_x = center_x - 10
-            max_x = center_x + 10
-            width = 20
-        
-        if height < 20:
-            center_y = (min_y + max_y) // 2
-            min_y = center_y - 10
-            max_y = center_y + 10
-            height = 20
-        
-        # Create image with calculated dimensions
+
+        # Adaptive line thickness: thicker lines for smaller drawings to ensure
+        # the final 64x64 image has visible, well-formed strokes
+        max_dim = max(width, height)
+        if max_dim < 80:
+            adaptive_thickness = max(self.line_thickness, 5)
+        elif max_dim < 150:
+            adaptive_thickness = max(self.line_thickness, 4)
+        elif max_dim < 300:
+            adaptive_thickness = max(self.line_thickness, int(max_dim * 0.02) + 2)
+        else:
+            adaptive_thickness = max(self.line_thickness, int(max_dim * 0.015) + 2)
+
         image = np.full((height, width), self.background_color, dtype=np.uint8)
-        
-        # Normalize trajectory points to image coordinates
-        normalized_trajectory = []
-        for x, y in trajectory:
-            norm_x = x - min_x
-            norm_y = y - min_y
-            normalized_trajectory.append((norm_x, norm_y))
-        
-        # Draw trajectory lines
-        for i in range(1, len(normalized_trajectory)):
-            pt1 = normalized_trajectory[i-1]
-            pt2 = normalized_trajectory[i]
-            
-            cv2.line(image, pt1, pt2, self.line_color, self.line_thickness)
-        
+
+        for stroke in normalized_strokes:
+            for i in range(1, len(stroke)):
+                pt1 = stroke[i - 1]
+                pt2 = stroke[i]
+                cv2.line(image, pt1, pt2, self.line_color, adaptive_thickness)
+
         return image
     
     def resize_image(self, image: np.ndarray, target_size: Optional[Tuple[int, int]] = None) -> np.ndarray:
@@ -198,6 +242,29 @@ class ImagePreprocessor:
         # Normalize pixel values
         normalized_image = self.normalize_image(resized_image)
         
+        # Add channel dimension for CNN (Height, Width, 1)
+        if normalized_image.ndim == 2:
+            normalized_image = np.expand_dims(normalized_image, axis=-1)
+            
+        return normalized_image
+
+    def preprocess_strokes(
+        self,
+        strokes: Sequence[Sequence[Tuple[int, int]]]
+    ) -> Optional[np.ndarray]:
+        """
+        Complete preprocessing pipeline for multiple pen strokes.
+        """
+        image = self.strokes_to_image(strokes)
+        if image is None:
+            return None
+
+        resized_image = self.resize_image(image)
+        normalized_image = self.normalize_image(resized_image)
+
+        if normalized_image.ndim == 2:
+            normalized_image = np.expand_dims(normalized_image, axis=-1)
+
         return normalized_image
     
     def get_trajectory_bounds(self, trajectory: List[Tuple[int, int]]) -> Optional[Tuple[int, int, int, int]]:

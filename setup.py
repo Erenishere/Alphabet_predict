@@ -36,8 +36,8 @@ def main():
     # Install requirements
     if install_requirements():
         print("\n✅ Setup completed successfully!")
-        print("\nTo run the application:")
-        print("streamlit run main.py")
+        print("\nRun the web application with:")
+        print("uvicorn api_server:app --reload")
     else:
         print("\n❌ Setup failed. Please check the error messages above.")
 

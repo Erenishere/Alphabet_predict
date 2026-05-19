@@ -1,0 +1,13 @@
+services:
+  alphabet-recognition:
+    build:
+      context: .
+    image: alphabet-recognition:latest
+    container_name: alphabet-recognition
+    environment:
+      ENABLE_AUDIO: "0"
+      PYTHONUNBUFFERED: "1"
+      TF_CPP_MIN_LOG_LEVEL: "2"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

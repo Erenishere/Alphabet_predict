@@ -37,15 +37,32 @@ class AlphabetClassifier:
         self.model = None
         self.is_trained = False
         
-        # Create alphabet mapping
-        self.class_names = list(string.ascii_uppercase) + list(string.ascii_lowercase)
-        self.class_to_index = {name: idx for idx, name in enumerate(self.class_names)}
-        self.index_to_class = {idx: name for idx, name in enumerate(self.class_names)}
+        # Create alphabet mapping that matches the configured output size.
+        self._set_class_names(self._build_class_names(num_classes))
         
         # Model compilation parameters
         self.optimizer = 'adam'
         self.loss = 'categorical_crossentropy'
         self.metrics = ['accuracy']
+
+    def _build_class_names(self, num_classes: int) -> List[str]:
+        """
+        Build a default class-name mapping for the requested class count.
+        """
+        if num_classes == 26:
+            return list(string.ascii_uppercase)
+        if num_classes == 52:
+            return list(string.ascii_uppercase) + list(string.ascii_lowercase)
+        return [f"class_{idx}" for idx in range(num_classes)]
+
+    def _set_class_names(self, class_names: List[str]) -> None:
+        """
+        Keep class-name lookups synchronized when a model is initialized or loaded.
+        """
+        self.class_names = list(class_names)
+        self.num_classes = len(self.class_names)
+        self.class_to_index = {name: idx for idx, name in enumerate(self.class_names)}
+        self.index_to_class = {idx: name for idx, name in enumerate(self.class_names)}
     
     def create_model(self) -> keras.Model:
         """
@@ -149,6 +166,26 @@ class AlphabetClassifier:
         """
         indices = [self.class_to_index[label] for label in string_labels]
         return keras.utils.to_categorical(indices, self.num_classes)
+
+    def prepare_image(self, image: np.ndarray) -> np.ndarray:
+        """
+        Prepare a single image for inference.
+        """
+        if len(image.shape) == 2:
+            image = np.expand_dims(image, axis=-1)
+            image = np.expand_dims(image, axis=0)
+        elif len(image.shape) == 3:
+            if image.shape[-1] != self.input_shape[-1]:
+                image = np.expand_dims(image, axis=-1)
+            if image.shape[0] != 1:
+                image = np.expand_dims(image, axis=0)
+        elif len(image.shape) != 4:
+            raise ValueError(f"Unsupported image shape for prediction: {image.shape}")
+
+        if image.max() > 1.0:
+            image = image.astype(np.float32) / 255.0
+
+        return image.astype(np.float32)
     
     def decode_prediction(self, prediction: np.ndarray) -> Tuple[str, float]:
         """
@@ -165,6 +202,19 @@ class AlphabetClassifier:
         predicted_letter = self.index_to_class[predicted_index]
         
         return predicted_letter, confidence
+
+    def predict_proba(self, image: np.ndarray) -> np.ndarray:
+        """
+        Return the full probability distribution for a single image.
+        """
+        if self.model is None:
+            raise ValueError("Model not created. Call create_model() first.")
+
+        prepared_image = self.prepare_image(image)
+        prediction = self.model(prepared_image, training=False)
+        if hasattr(prediction, "numpy"):
+            return prediction.numpy()
+        return np.asarray(prediction)
     
     def predict(self, image: np.ndarray, timeout: float = 2.0, performance_monitor=None, actual_letter: str = None) -> Tuple[str, float]:
         """
@@ -188,19 +238,10 @@ class AlphabetClassifier:
         
         start_time = time.time()
         
-        # Prepare single image for prediction
-        if len(image.shape) == 2:
-            image = np.expand_dims(image, axis=0)  # Add batch dimension
-            image = np.expand_dims(image, axis=-1)  # Add channel dimension
-        elif len(image.shape) == 3 and image.shape[0] != 1:
-            image = np.expand_dims(image, axis=0)  # Add batch dimension
-        
-        # Ensure correct data type and range
-        if image.max() > 1.0:
-            image = image.astype(np.float32) / 255.0
+        prepared_image = self.prepare_image(image)
         
         # Make prediction with timeout check
-        prediction = self.model.predict(image, verbose=0)
+        prediction = self.model.predict(prepared_image, verbose=0)
         
         elapsed_time = time.time() - start_time
         if elapsed_time > timeout:
@@ -212,14 +253,14 @@ class AlphabetClassifier:
         if performance_monitor is not None:
             # Calculate trajectory length if possible
             trajectory_length = None
-            if len(image.shape) >= 2:
+            if len(prepared_image.shape) >= 2:
                 # Estimate trajectory length from non-zero pixels
-                if len(image.shape) == 4:  # Batch dimension included
-                    img_2d = image[0, :, :, 0] if image.shape[-1] == 1 else image[0, :, :, :]
-                elif len(image.shape) == 3:  # Single image with channel
-                    img_2d = image[:, :, 0] if image.shape[-1] == 1 else image[:, :, :]
+                if len(prepared_image.shape) == 4:  # Batch dimension included
+                    img_2d = prepared_image[0, :, :, 0] if prepared_image.shape[-1] == 1 else prepared_image[0, :, :, :]
+                elif len(prepared_image.shape) == 3:  # Single image with channel
+                    img_2d = prepared_image[:, :, 0] if prepared_image.shape[-1] == 1 else prepared_image[:, :, :]
                 else:  # 2D image
-                    img_2d = image
+                    img_2d = prepared_image
                 
                 trajectory_length = int(np.count_nonzero(img_2d))
             
@@ -467,14 +508,19 @@ class AlphabetClassifier:
         if os.path.exists(config_path):
             with open(config_path, 'r') as f:
                 config = json.load(f)
-            
-            self.class_names = config['class_names']
-            self.class_to_index = config['class_to_index']
-            # Convert string keys back to integers for index_to_class
-            self.index_to_class = {int(k): v for k, v in config['index_to_class'].items()}
+
+            loaded_num_classes = config.get('num_classes', self.num_classes)
+            loaded_class_names = config.get('class_names', [])
+            if loaded_class_names and len(loaded_class_names) == loaded_num_classes:
+                self._set_class_names(loaded_class_names)
+            else:
+                self._set_class_names(self._build_class_names(loaded_num_classes))
             self.input_shape = tuple(config['input_shape'])
-            self.num_classes = config['num_classes']
             self.is_trained = config['is_trained']
+        else:
+            output_classes = int(self.model.output_shape[-1])
+            self._set_class_names(self._build_class_names(output_classes))
+            self.is_trained = True
     
     def predict_with_timing(self, image: np.ndarray) -> Tuple[str, float, float]:
         """

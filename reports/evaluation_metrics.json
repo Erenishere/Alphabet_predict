@@ -1,0 +1,410 @@
+{
+  "standard_smoke": {
+    "models_loaded": {
+      "alphabet": true,
+      "quality": true,
+      "stroke": true
+    },
+    "letter_cases": 7,
+    "accepted_letter_cases": 7,
+    "correct_letter_cases": 7,
+    "letter_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "invalid_cases": 4,
+    "invalid_rejections": 4,
+    "invalid_rejection_rate": 1.0,
+    "latency_ms": {
+      "average": 163.87,
+      "median": 157.34,
+      "max": 218.73
+    }
+  },
+  "canonical_alphabet": {
+    "models_loaded": {
+      "alphabet": true,
+      "quality": true,
+      "stroke": true
+    },
+    "letter_cases": 26,
+    "accepted_letter_cases": 26,
+    "correct_letter_cases": 26,
+    "letter_accuracy": 1.0,
+    "macro_f1": 1.0,
+    "invalid_cases": 4,
+    "invalid_rejections": 4,
+    "invalid_rejection_rate": 1.0,
+    "latency_ms": {
+      "average": 178.26,
+      "median": 154.89,
+      "max": 472.96
+    }
+  },
+  "standard_rows": [
+    {
+      "expected": "A",
+      "predicted": "A",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 88.4,
+      "quality_percent": 67.0,
+      "latency_ms": 218.73,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "L",
+      "predicted": "L",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 86.2,
+      "quality_percent": 62.2,
+      "latency_ms": 142.49,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "O",
+      "predicted": "O",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 84.6,
+      "quality_percent": 81.4,
+      "latency_ms": 152.81,
+      "message": "Prediction ready."
+    },
+    {
+      "expected": "T",
+      "predicted": "T",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 90.0,
+      "quality_percent": 60.7,
+      "latency_ms": 159.56,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "H",
+      "predicted": "H",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 96.3,
+      "quality_percent": 68.7,
+      "latency_ms": 157.34,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "X",
+      "predicted": "X",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 93.2,
+      "quality_percent": 64.9,
+      "latency_ms": 160.38,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "S",
+      "predicted": "S",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 37.9,
+      "quality_percent": 53.6,
+      "latency_ms": 155.76,
+      "message": "Low-confidence prediction. Try drawing larger and more cleanly."
+    }
+  ],
+  "canonical_rows": [
+    {
+      "expected": "A",
+      "predicted": "A",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 97.6,
+      "quality_percent": 77.4,
+      "latency_ms": 154.99,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "B",
+      "predicted": "B",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 89.0,
+      "quality_percent": 84.5,
+      "latency_ms": 159.31,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "C",
+      "predicted": "C",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 88.0,
+      "quality_percent": 81.2,
+      "latency_ms": 168.0,
+      "message": "Prediction ready."
+    },
+    {
+      "expected": "D",
+      "predicted": "D",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 90.8,
+      "quality_percent": 82.5,
+      "latency_ms": 472.96,
+      "message": "Prediction refined using shape geometry: left stem with rounded right bowl."
+    },
+    {
+      "expected": "E",
+      "predicted": "E",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 89.5,
+      "quality_percent": 83.9,
+      "latency_ms": 160.54,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "F",
+      "predicted": "F",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 89.3,
+      "quality_percent": 75.0,
+      "latency_ms": 160.2,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "G",
+      "predicted": "G",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 88.0,
+      "quality_percent": 84.5,
+      "latency_ms": 206.66,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "H",
+      "predicted": "H",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 96.2,
+      "quality_percent": 79.0,
+      "latency_ms": 170.89,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "I",
+      "predicted": "I",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 91.0,
+      "quality_percent": 75.6,
+      "latency_ms": 220.24,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "J",
+      "predicted": "J",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 90.2,
+      "quality_percent": 78.5,
+      "latency_ms": 142.37,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "K",
+      "predicted": "K",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 94.1,
+      "quality_percent": 79.1,
+      "latency_ms": 142.35,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "L",
+      "predicted": "L",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 92.3,
+      "quality_percent": 66.8,
+      "latency_ms": 142.45,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "M",
+      "predicted": "M",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 95.2,
+      "quality_percent": 87.2,
+      "latency_ms": 148.44,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "N",
+      "predicted": "N",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 95.2,
+      "quality_percent": 81.5,
+      "latency_ms": 144.2,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "O",
+      "predicted": "O",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 85.6,
+      "quality_percent": 85.4,
+      "latency_ms": 145.96,
+      "message": "Prediction ready."
+    },
+    {
+      "expected": "P",
+      "predicted": "P",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 89.7,
+      "quality_percent": 82.1,
+      "latency_ms": 149.19,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "Q",
+      "predicted": "Q",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 88.3,
+      "quality_percent": 85.8,
+      "latency_ms": 151.56,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "R",
+      "predicted": "R",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 91.3,
+      "quality_percent": 86.9,
+      "latency_ms": 363.53,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "S",
+      "predicted": "S",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 91.1,
+      "quality_percent": 82.0,
+      "latency_ms": 157.81,
+      "message": "Prediction ready."
+    },
+    {
+      "expected": "T",
+      "predicted": "T",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 90.6,
+      "quality_percent": 67.4,
+      "latency_ms": 168.59,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "U",
+      "predicted": "U",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 93.3,
+      "quality_percent": 84.4,
+      "latency_ms": 160.06,
+      "message": "Prediction ready."
+    },
+    {
+      "expected": "V",
+      "predicted": "V",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 97.4,
+      "quality_percent": 70.2,
+      "latency_ms": 154.79,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "W",
+      "predicted": "W",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 94.9,
+      "quality_percent": 86.8,
+      "latency_ms": 152.91,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "X",
+      "predicted": "X",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 97.3,
+      "quality_percent": 73.6,
+      "latency_ms": 144.13,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "Y",
+      "predicted": "Y",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 97.7,
+      "quality_percent": 73.8,
+      "latency_ms": 148.73,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    },
+    {
+      "expected": "Z",
+      "predicted": "Z",
+      "accepted": true,
+      "correct": true,
+      "confidence_percent": 89.8,
+      "quality_percent": 79.4,
+      "latency_ms": 143.81,
+      "message": "Prediction ready. Multi-stroke drawing was handled correctly."
+    }
+  ],
+  "invalid_rows": [
+    {
+      "case": "too_short",
+      "accepted": false,
+      "predicted": null,
+      "quality_percent": 0.0,
+      "latency_ms": 0.03,
+      "message": "Draw a longer, clearer letter before predicting."
+    },
+    {
+      "case": "tiny_line",
+      "accepted": false,
+      "predicted": null,
+      "quality_percent": 0.0,
+      "latency_ms": 1.99,
+      "message": "Draw the letter larger and clearer before predicting."
+    },
+    {
+      "case": "scribble",
+      "accepted": false,
+      "predicted": "X",
+      "quality_percent": 45.3,
+      "latency_ms": 142.78,
+      "message": "Draw a clearer letter. The current input looks too noisy."
+    },
+    {
+      "case": "diagonal_noise",
+      "accepted": false,
+      "predicted": "N",
+      "quality_percent": 47.1,
+      "latency_ms": 184.71,
+      "message": "Draw a clearer letter. The current input looks too noisy."
+    }
+  ]
+}
